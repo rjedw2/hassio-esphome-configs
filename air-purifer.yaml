@@ -1,0 +1,185 @@
+esphome:
+  name: es-purifier
+  friendly_name: ES-Purifer
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret es_purifier__encryption_key
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+
+# ── Touch hub ──────────────────────────────────────────────────────────────
+esp32_touch:
+  setup_mode: false       # Change this to true if you need to see the capacitance values in logging for tuning the thresholds
+  iir_filter: 10ms       # reduces noise; increases accuracy on original ESP32 only
+  sleep_duration: 27ms   # default; lower = faster response, higher power draw
+  measurement_duration: 8ms   # max; reduces for faster but less accurate readings
+
+# ── Binary sensor ──────────────────────────────────────────────────────────
+binary_sensor:
+  - platform: esp32_touch
+    name: "Touch Button 1"
+    id: touch_button1
+    pin: GPIO32          
+    threshold: 1300       
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 1 pressed"
+    on_release:
+      - logger.log: "Touch button 1 released"
+
+  - platform: esp32_touch
+    name: "Touch Button 2"
+    id: touch_button2
+    pin: GPIO14          
+    threshold: 1180       
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 2 pressed"
+    on_release:
+      - logger.log: "Touch button 2 released"
+
+  - platform: esp32_touch
+    name: "Touch Button 3"
+    id: touch_button3
+    pin: GPIO13          
+    threshold: 1230       
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 3 pressed"
+    on_release:
+      - logger.log: "Touch button 3 released"
+
+  - platform: esp32_touch
+    name: "Touch Button 4"
+    id: touch_button4
+    pin: GPIO4          
+    threshold: 1170       
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 4 pressed"
+    on_release:
+      - logger.log: "Touch button 4 released"
+
+  - platform: esp32_touch
+    name: "Touch Button 5"
+    id: touch_button5
+    pin: GPIO15          
+    threshold: 1080      
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 5 pressed"
+    on_release:
+      - logger.log: "Touch button 5 released"
+
+  - platform: esp32_touch
+    name: "Touch Button 6"
+    id: touch_button6
+    pin: GPIO33          
+    threshold: 1330       
+    device_class: ""     
+    filters:
+      - delayed_on: 20ms   # ignore sub-20ms spikes (noise rejection)
+      - delayed_off: 20ms  # debounce release
+    on_press:
+      - logger.log: "Touch button 6 pressed"
+    on_release:
+      - logger.log: "Touch button 6 released"
+
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+
+# ── LEDC hardware PWM output ────────────────────────────────────────────────
+output:
+  - platform: ledc
+    pin: GPIO17 
+    id: buzzer_out
+    channel: 0
+  - platform: ledc
+    id: purifier
+    pin: GPIO1
+    frequency: 1000 Hz  # Standard PC fan PWM frequency
+    # channel: 0           # Manual channel assignment prevents timer conflicts
+
+fan:
+  - platform: speed
+    id: purifier_motor
+    output: purifier
+    name: "Air Purifier"
+    # restore_mode: RESTORE_DEFAULT_OFF
+
+# ── RTTTL component ─────────────────────────────────────────────────────────
+rtttl:
+  id: buzzer
+  output: buzzer_out
+  gain: 90%            # lower if too loud; raise if inaudible
+  on_finished_playback:
+    - logger.log: "Jingle finished"
+
+# # ── HA button (appears in HA dashboard / device page) ──────────────────────
+button:
+  - platform: template
+    name: "Zelda Secret"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "ZeldaSecret:d=32,o=5,b=55:g,f#,d#,a,g#,e,g#,4c6"
+  - platform: template
+    name: "Zelda Chest"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "OotChest:d=16,o=5,b=112:f4,a#4,c,d,f4,a#4,c,d,f#4,b4,c#,d#,f#4,b4,c#,d#,g4,c,d,e,g4,c,d,e,g#4,c#,d#,f,g#4,c#,d#,f,a4,d,e,f#,a4,d,e,f#,8p,g,a,b,2c6"
+  - platform: template
+    name: "Toccata"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "Toccata:o=5,d=16,b=160,b=160:a,g,1a,g,f,e,d,2c#,p,2d,2p,a,g,1a,8e.,4f,2c#,2d"
+  - platform: template
+    name: "Benny Hill"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "Benny Hill:o=5,d=16,b=125,b=125:8d.,e,8g,8g,e,d,a4,b4,d,b4,8e,d,b4,a4,b4,8a4,a4,a#4,b4,d,e,d,4g,4p,d,e,d,8g,8g,e,d,a4,b4,d,b4,8e,d,b4,a4,b4,8d,d,d,f#,a,8f,4d,4p,d,e,d,8g,g,g,8g,g,g,8g,8g,e,8e.,8c,8c,8c,8c,e,g,a,g,a#,8g,a,b,a#,b,a,b,8d6,a,b,d6,8b,8g,8d,e6,b,b,d,8a,8g,4g"
+  - platform: template
+    name: "Star Wars"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "star_wars:d=16,o=5,b=100:4e,4e,4e,8c,p,g,4e,8c,p,g,4e,4p,4b,4b,4b,8c6,p,g,4d#,8c,p,g,4e,8p"
+  - platform: template
+    name: "Mario"
+    on_press:
+      - rtttl.stop
+      - rtttl.play: "mario:d=4,o=5,b=100:16e6,16e6,32p,8e6,16c6,8e6,8g6,8p,8g,8p,8c6,16p,8g,16p,8e,16p,8a,8b,16a#,8a,16g.,16e6,16g6,8a6,16f6,8g6,8e6,16c6,16d6,8b,16p,8c6,16p,8g,16p,8e,16p,8a,8b,16a#,8a,16g.,16e6,16g6,8a6,16f6,8g6,8e6,16c6,16d6,8b,8p,16g6,16f#6,16f6,16d#6,16p,16e6,16p,16g#,16a,16c6,16p,16a,16c6,16d6,8p,16g6,16f#6,16f6,16d#6,16p,16e6,16p,16c7,16p,16c7,16c7,p,16g6,16f#6,16f6,16d#6,16p,16e6,16p,16g#,16a,16c6,16p,16a,16c6,16d6,8p,16d#6,8p,16d6,8p,16c6"
+
+bluetooth_proxy:

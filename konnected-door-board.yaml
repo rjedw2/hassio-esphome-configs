@@ -1,0 +1,56 @@
+# Board: NodeMCU v2 (ESP8266) (NodeMCU)
+# Definition: definitions/boards/nodemcuv2/manifest.yaml
+
+esphome:
+  name: konnected-door-board
+  friendly_name: Konnected Door Board
+  name_add_mac_suffix: false
+  
+substitutions:
+  name: konnected-window-board
+  
+esp8266:
+  board: nodemcuv2
+
+logger:
+
+api:
+  encryption:
+    key: !secret konnected_door_board__encryption_key
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+packages:
+  konnected.alarm-panel-esp8266: github://konnected-io/konnected-esphome/alarm-panel-esp8266.yaml@master
+
+binary_sensor:
+  - id: !extend zone1
+    name: Garage Entry Door
+    device_class: door
+
+  - id: !extend zone2
+    name: Front Door
+    device_class: door
+
+  - id: !extend zone3
+    name: Back Door
+    device_class: door
+
+  - id: !extend zone4
+    name: Doorbell
+    device_class: door
+    pin:
+      inverted: true
+    
+  - id: !extend zone5
+    name: Family Room Windows
+    device_class: window
+    
+  - id: !extend zone6
+    name: Powder Window
+    device_class: window

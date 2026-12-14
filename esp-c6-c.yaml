@@ -1,0 +1,52 @@
+# Board: Seeed Studio XIAO ESP32C6 (Seeed Studio)
+# Definition: definitions/boards/seeed_xiao_esp32c6/manifest.yaml
+
+esphome:
+  name: esp-c6-c
+  friendly_name: Bed Nightlight
+
+esp32:
+  variant: esp32c6
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret esp_c6_c__encryption_key
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+
+light:
+  - platform: esp32_rmt_led_strip
+    name: Bed Nightlight
+    id: bed_nightlight
+    internal: true
+    pin: GPIO18
+    channel_colors: GRB
+    chipset: WS2812
+    num_leds: 2
+  - platform: partition
+    name: "Bed Nightlight RJ"
+    segments:
+      # Use first 10 LEDs from the light with ID light1
+      - id: bed_nightlight
+        from: 0
+        to: 0
+
+  - platform: partition
+    name: "Bed Nightlight Brett"
+    segments:
+      # Use LEDs 11-20 from the light with ID light1
+      - id: bed_nightlight
+        from: 1
+        to: 1
+bluetooth_proxy:
