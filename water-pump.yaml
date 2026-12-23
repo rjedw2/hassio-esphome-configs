@@ -17,6 +17,7 @@ api:
     key: !secret water_pump__encryption_key
 ota:
   - platform: esphome
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid
@@ -48,4 +49,7 @@ switch:
   - platform: gpio
     name: Pump
     id: switch_gpio_1
-    pin: GPIO25
+    pin:
+      number: GPIO22
+      mode:
+        output: true
